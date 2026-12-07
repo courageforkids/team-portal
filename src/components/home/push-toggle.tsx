@@ -15,7 +15,7 @@ function urlBase64ToUint8Array(base64: string) {
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
 
-function usePush(publicKey: string) {
+export function usePush(publicKey: string) {
   const [state, setState] = useState<State>("loading");
   const refresh = useCallback(async () => {
     const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -42,7 +42,7 @@ function usePush(publicKey: string) {
     setState("off");
     return { ok: true as const, message: "Notifications turned off for this device." };
   };
-  return { state, enable, disable };
+  return { state, enable, disable, refresh };
 }
 
 /** Full control for the Profile page. */

@@ -13,7 +13,9 @@ import { NotificationBell } from "@/components/shell/notification-bell";
 import { computeBadges } from "@/server/badges";
 import { BadgesProvider } from "@/components/shell/badges";
 import { AppGestures, BackButton, PageTransition } from "@/components/shell/app-gestures";
-import { users } from "@/db/schema";
+import { pushSubscriptions, users } from "@/db/schema";
+import { vapidPublicKey } from "@/server/push";
+import { PushGate } from "@/components/shell/push-gate";
 import { academySettings, canSeeAcademy } from "@/server/academy";
 import { SortingGate } from "@/components/academy/sorting";
 import { AcademyLive } from "@/components/academy/live";
@@ -28,7 +30,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser();
   // Reminders and cleanup run after the page is sent, so nobody waits on them.
   after(runMaintenanceIfDue);
-  const [s, [isReviewer], canDonations, badges, academy, [meRow], holiday] = await Promise.all([
+  const pushKey = vapidPublicKey();
+  const [s, [isReviewer], canDonations, badges, academy, [meRow], holiday, [pushRow]] = await Promise.all([
     getSettings(),
     user.role === "admin" ? Promise.resolve([{ n: 1 }]) : db.select({ n: count() }).from(tasks).where(eq(tasks.reviewerId, user.id)),
     canManageDonations(user),
@@ -36,11 +39,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     academySettings(),
     db.select({ cape: users.cape, heroAvatar: users.heroAvatar, photoFileId: users.photoFileId }).from(users).where(eq(users.id, user.id)),
     holidayOn(user),
+    pushKey ? db.select({ n: count() }).from(pushSubscriptions).where(eq(pushSubscriptions.userId, user.id)) : Promise.resolve([{ n: 1 }]),
   ]);
   const academyOn = canSeeAcademy(user, academy);
   const canReview = user.role !== "volunteer" && isReviewer.n > 0;
   // A generated hero picture isn't a photo of them; the photo it replaced (photoFileId) is.
   const hasPhoto = !!meRow?.photoFileId || (!!user.avatarFileId && !meRow?.heroAvatar);
+  // Everyone needs phone alerts on for at least one device before they can use the portal.
+  const needsPush = !!pushKey && (pushRow?.n ?? 0) === 0;
 
   return (
     <BadgesProvider initial={badges}>
@@ -73,7 +79,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {academyOn && <EffectsLayer />}
       {academyOn && <AcademyLive userId={user.id} />}
       {!hasPhoto && <PhotoGate name={user.name} fileId={meRow?.heroAvatar ? null : user.avatarFileId} />}
-      {hasPhoto && academyOn && !meRow?.cape && <SortingGate firstName={user.name.split(" ")[0]} />}
+      {hasPhoto && needsPush && <PushGate name={user.name} publicKey={pushKey!} />}
+      {hasPhoto && !needsPush && academyOn && !meRow?.cape && <SortingGate firstName={user.name.split(" ")[0]} />}
     </div>
     </BadgesProvider>
   );
