@@ -1,5 +1,6 @@
 "use server";
 import { and, eq, inArray, lt, or, isNull } from "drizzle-orm";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { conversationMembers, conversations, messageReactions, messages, users } from "@/db/schema";
@@ -73,7 +74,9 @@ export async function sendMessageAction(_: unknown, fd: FormData): Promise<Actio
         await notify(mentioned, { type: "chat_mention", title: `${me.name.split(" ")[0]} mentioned you in ${where}`, body: body.slice(0, 200), href: `/messages/${conversationId}?highlight=${msg.id}`, dedupeKey: `mention:${msg.id}` });
       }
     }
-    await pushNewMessage(conversationId, me.id, me.name, access.conv.title, access.conv.kind, body, mentioned);
+    // Phone alerts go out after the reply, so a big chat never makes the sender wait (or time out and resend).
+    const conv = access.conv;
+    after(() => pushNewMessage(conversationId, me.id, me.name, conv.title, conv.kind, body, mentioned).catch((e) => console.error("[chat push]", e)));
     return { ok: true, data: { id: msg.id } };
   });
 }
