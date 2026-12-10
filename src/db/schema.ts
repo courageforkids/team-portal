@@ -370,6 +370,17 @@ export const eventRsvps = pgTable("event_rsvps", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index("event_rsvps_user_idx").on(t.userId)]);
 
+/* ───────────── Photo albums ───────────── */
+
+/** A shared team photo album. Photos are files with ownerType "album" and ownerId = album id. */
+export const albums = pgTable("albums", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
+  createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("albums_created_idx").on(t.createdAt)]);
+
 /* ───────────── Notifications ───────────── */
 
 export const notifications = pgTable("notifications", {

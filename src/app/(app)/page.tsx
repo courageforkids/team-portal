@@ -4,7 +4,7 @@ import { addDays, startOfMonth } from "date-fns";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import {
   CheckSquare, Clock3, Hourglass, Trophy, CalendarDays, Send, Megaphone, ArrowRight, Bell, CheckCircle2, RotateCcw, CalendarClock, Sparkles,
-  LayoutDashboard, AlertTriangle, Inbox, Pin,
+  LayoutDashboard, AlertTriangle, Inbox, Pin, Flame,
 } from "lucide-react";
 import { db } from "@/db";
 import { announcementReads, announcements, events, notifications, pollVotes, polls, shoutoutRecipients, shoutouts, tasks, users } from "@/db/schema";
@@ -24,6 +24,7 @@ import { WelcomeCard } from "@/components/home/welcome-card";
 import { PushPrompt } from "@/components/home/push-toggle";
 import { vapidPublicKey } from "@/server/push";
 import { unansweredRsvps } from "@/server/rsvp";
+import { leaderboard, weekStreaks } from "@/server/leaderboard";
 import { RsvpButtons } from "@/components/calendar/rsvp-card";
 import { ago, DEFAULT_TZ, fmtDate, fmtDateTime } from "@/lib/dates";
 import { isOverdue, OPEN_FOR_ASSIGNEE, PRIORITY_RANK } from "@/lib/task-meta";
@@ -74,7 +75,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select({ pollId: pollVotes.pollId }).from(pollVotes).where(eq(pollVotes.userId, me.id)),
     db.select({ s: shoutouts, from: users.name }).from(shoutouts).leftJoin(users, eq(users.id, shoutouts.fromId)).orderBy(desc(shoutouts.createdAt)).limit(1),
   ]);
-  const [countdowns, bdays, toRsvp] = await Promise.all([upcomingCountdowns(2), birthdaysToday(), unansweredRsvps(me)]);
+  const [countdowns, bdays, toRsvp, board, streaks] = await Promise.all([upcomingCountdowns(2), birthdaysToday(), unansweredRsvps(me), leaderboard(), weekStreaks([me.id])]);
+  const myStanding = board.find((r) => r.userId === me.id);
+  const myStreak = streaks.get(me.id) ?? 0;
   const votedIds = new Set(myVotes.map((v) => v.pollId));
   const pollsToVote = openPolls.filter((p) => !p.closedAt && !(p.closesAt && p.closesAt <= now) && !votedIds.has(p.id) && audienceMatches(p.audience, me));
   const shout = latestShout[0];
@@ -252,6 +255,22 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               ))}
             </div>
           </Card>
+
+          <Link href="/leaderboard" className="focus-ring card block p-5 transition hover:border-line-strong">
+            <div className="eyebrow mb-1.5 flex items-center gap-1.5"><Trophy className="h-3 w-3" aria-hidden />Leaderboard</div>
+            <div className="flex items-center gap-4">
+              <div className="min-w-0 flex-1 text-sm">
+                {myStanding
+                  ? <><b className="text-lg">#{myStanding.rank}</b> <span className="text-muted">this month · {myStanding.points} pts</span></>
+                  : board[0]
+                    ? <span className="text-muted"><b className="text-fg">{board[0].name.split(" ")[0]}</b> leads this month with {board[0].points} pts</span>
+                    : <span className="text-muted">Nobody&apos;s on the board yet this month. Be the first!</span>}
+              </div>
+              <div className={cn("flex items-center gap-1 text-sm font-semibold", myStreak ? "text-warn" : "text-faint")} title="Weeks in a row you got something done">
+                <Flame className="h-5 w-5" aria-hidden />{myStreak}<span className="sr-only">-week streak</span>
+              </div>
+            </div>
+          </Link>
 
           {shout && (
             <Link href={`/shoutouts#s-${shout.s.id}`} className="focus-ring card block p-5 transition hover:border-line-strong">

@@ -89,6 +89,7 @@ export async function canViewFile(u: CurrentUser | null, fileId: string) {
       ok = !!r && visibilityAllowed(u.role, r.visibility); break;
     }
     case "project": ok = u.role === "leader"; break;
+    case "album": ok = true; break; // team photo albums are shared with every signed-in member
     case "message": {
       const { messages, conversationMembers } = await import("@/db/schema");
       const m = f.ownerId ? (await db.select({ c: messages.conversationId }).from(messages).where(eq(messages.id, f.ownerId)).limit(1))[0] : null;
