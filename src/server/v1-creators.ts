@@ -40,6 +40,7 @@ export async function createEventFromApi(b: Record<string, unknown>, actor: Curr
     title, startsAt, endsAt, allDay: bool(b.allDay, false), location: text(b.location, 200), description: text(b.description, 4000),
     type: z.enum(["meeting", "community", "fundraising", "volunteer", "milestone", "other"]).parse(b.type ?? "other"),
     visibility: z.enum(["everyone", "leadership", "admin"]).parse(b.visibility ?? "everyone"), projectId: await resolveProject(b.project), createdById: actor.id,
+    rsvp: bool(b.rsvp, true), potluck: bool(b.rsvp, true) && bool(b.potluck, false),
   }).returning();
   await audit(actor.id, "event.create", "event", e.id, { title, via: "api" });
   return { ok: true, id: e.id, url: `/volunteer/events/${e.id}` };

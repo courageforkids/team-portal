@@ -229,6 +229,7 @@ export function ConversationView({ me, header, initial, info, highlight, started
     files.forEach((f) => fd.append("files", f));
     if (replyTo) fd.append("replyToId", replyTo.id);
     const tempId = `temp-${Date.now()}`;
+    fd.append("clientId", typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
     outbox.current.set(tempId, fd);
     const temp: ChatMessage = {
       id: tempId, authorId: me.id, authorName: "You", authorAvatar: null, body, system: false, createdAt: new Date().toISOString(), editedAt: null, deleted: false, unsent: false, pinned: false,

@@ -4,6 +4,8 @@ import { ArrowLeft, MapPin, Plus, Pencil } from "lucide-react";
 import { formatInTimeZone } from "date-fns-tz";
 import { requireUser } from "@/server/auth";
 import { eventWithShifts } from "@/server/volunteer";
+import { rsvpSummary } from "@/server/rsvp";
+import { RsvpCard } from "@/components/calendar/rsvp-card";
 import { getPeople } from "@/server/queries";
 import { Card } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,7 +15,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AddPersonToShift, AttendanceToggle, DeleteShiftButton, ShiftFormDialog, SignupButton } from "@/components/volunteer/volunteer-bits";
 import { fmtFull, toLocalInput } from "@/lib/dates";
 
-export const metadata = { title: "Event sign-ups" };
+export const metadata = { title: "Event" };
 const t = (d: Date) => formatInTimeZone(d, "America/New_York", "h:mm a");
 
 export default async function EventSignupsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -23,12 +25,13 @@ export default async function EventSignupsPage({ params }: { params: Promise<{ i
   const e = await eventWithShifts(me, id);
   if (!e) notFound();
   const isAdmin = me.role === "admin";
-  const people = isAdmin ? await getPeople() : [];
+  const [people, rsvp] = await Promise.all([isAdmin ? getPeople() : Promise.resolve([]), e.rsvp ? rsvpSummary(me, e) : Promise.resolve(null)]);
   const now = new Date();
+  const past = (e.endsAt ?? e.startsAt).getTime() < now.getTime() - 6 * 3600_000;
   const defStart = toLocalInput(e.startsAt), defEnd = toLocalInput(e.endsAt ?? new Date(e.startsAt.getTime() + 2 * 3600_000));
   return (
     <div className="animate-in">
-      <Link href="/volunteer" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg"><ArrowLeft className="h-4 w-4" />Sign-ups</Link>
+      <Link href="/calendar" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg"><ArrowLeft className="h-4 w-4" />Calendar</Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{e.title}</h1>
@@ -37,8 +40,10 @@ export default async function EventSignupsPage({ params }: { params: Promise<{ i
         </div>
         {isAdmin && <ShiftFormDialog eventId={e.id} defaults={{ start: defStart, end: defEnd }} trigger={<span className={buttonClass("primary")}><Plus className="h-4 w-4" />Add shift</span>} />}
       </div>
+      {rsvp && <Card className="mb-6 p-5"><RsvpCard s={rsvp} past={past} /></Card>}
+      {e.shifts.length > 0 && <h2 className="mb-3 font-semibold">Volunteer shifts</h2>}
       {e.shifts.length === 0 ? (
-        <Card><EmptyState title="No sign-up shifts yet">{isAdmin ? "Add a shift, like “Setup 5:30–6:30, 3 spots.” Then the team can sign up from the Volunteer page." : "Check back soon."}</EmptyState></Card>
+        rsvp && !isAdmin ? null : <Card><EmptyState title="No sign-up shifts yet">{isAdmin ? "Add a shift, like “Setup 5:30–6:30, 3 spots.” Then the team can sign up from the Volunteer page." : "Check back soon."}</EmptyState></Card>
       ) : (
         <div className="space-y-4">
           {e.shifts.map((s) => {

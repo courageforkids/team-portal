@@ -176,6 +176,20 @@
       "when": 1796606469317,
       "tag": "0024_unmute_team_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796874064752,
+      "tag": "0025_chat_client_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796874372130,
+      "tag": "0026_event_rsvps",
+      "breakpoints": true
     }
   ]
 }

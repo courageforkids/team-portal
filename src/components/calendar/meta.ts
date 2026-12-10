@@ -33,6 +33,8 @@ export type CalItem = {
   location: string; description: string; visibility: Visibility;
   projectId: string | null; projectName: string | null;
   status?: TaskStatus; assignees?: string[];
+  /** Events: asks for RSVPs / is a potluck. */
+  rsvp?: boolean; potluck?: boolean;
 };
 
 /** Every day (in tz) an item touches. Timed events ending exactly at midnight don't spill into the next day. */

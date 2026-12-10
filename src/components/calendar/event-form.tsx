@@ -29,6 +29,8 @@ export function EventForm({ initial, defaultDate, projects, tz, tzName, onDone, 
   const [description, setDescription] = useState(initial?.description ?? "");
   const [visibility, setVisibility] = useState<string>(initial?.visibility ?? "everyone");
   const [projectId, setProjectId] = useState(initial?.projectId ?? "");
+  const [rsvp, setRsvp] = useState(initial?.rsvp ?? true);
+  const [potluck, setPotluck] = useState(initial?.potluck ?? false);
 
   const setDatePart = (cur: string, d: string, fallbackTime: string) => (d ? `${d}T${cur.slice(11, 16) || fallbackTime}` : "");
 
@@ -79,6 +81,10 @@ export function EventForm({ initial, defaultDate, projects, tz, tzName, onDone, 
       <Field label="Description" htmlFor="ev-desc">
         <Textarea id="ev-desc" name="description" rows={4} maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
+      <div className="space-y-2 rounded-xl border border-line p-3">
+        <Checkbox name="rsvp" label="Ask the team to RSVP (Going / Maybe / Can't go)" checked={rsvp} onChange={(e) => { setRsvp(e.target.checked); if (!e.target.checked) setPotluck(false); }} />
+        <Checkbox name="potluck" label="Potluck: ask people what they're bringing" checked={potluck} disabled={!rsvp} onChange={(e) => setPotluck(e.target.checked)} />
+      </div>
       {projects.length > 0 && (
         <Field label="Project" htmlFor="ev-proj" hint="Optional. Leaders and admins see a link to it.">
           <Select id="ev-proj" name="projectId" value={projectId} onChange={(e) => setProjectId(e.target.value)}>

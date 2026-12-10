@@ -26,7 +26,7 @@ For trusted automation (e.g. Claude) acting on behalf of an Executive Administra
 | POST | `/api/v1/tasks/:id/review` | `{ decision: "approved" \| "revision_requested", feedback }` |
 | GET | `/api/v1/review` | submissions waiting + pending extension requests |
 | GET/POST | `/api/v1/announcements` | `{ title, body, category?: update\|reminder\|event\|news\|policy\|meeting, pinned?, requireAck?, audience?: { roles?: ["leader"], departments?: ["Media"] }, publishAt? }` |
-| GET/POST | `/api/v1/events` | GET `?from&to`; POST `{ title, startsAt, endsAt?, allDay?, location?, description?, type?: meeting\|community\|fundraising\|volunteer\|milestone\|other, visibility?: everyone\|leadership\|admin, project? }` |
+| GET/POST | `/api/v1/events` | GET `?from&to`; POST `{ title, startsAt, endsAt?, allDay?, location?, description?, type?: meeting\|community\|fundraising\|volunteer\|milestone\|other, visibility?: everyone\|leadership\|admin, project?, rsvp?: true (asks Going/Maybe/Can't go), potluck?: false (asks what they're bringing) }` |
 | POST | `/api/v1/events/:id/shifts` | `{ label, startsAt, endsAt, capacity?, notes? }` |
 | GET/POST | `/api/v1/meetings` | `{ title, startsAt, agenda?, visibility? }` or `{ event: "<calendar event id>", agenda? }` (reuses that event's meeting page) |
 | GET/POST | `/api/v1/polls` | `{ question, options: ["A","B"], description?, closesAt?, roles?: ["leader"], multiple?, anonymous?, showResults?: always\|after_vote\|after_close }`. Notifies the audience. |

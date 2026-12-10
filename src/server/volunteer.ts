@@ -10,7 +10,7 @@ export type ShiftView = {
   id: string; label: string; startsAt: Date; endsAt: Date; capacity: number | null; notes: string;
   taken: number; mine: boolean; people: { id: string; name: string; avatarFileId: string | null; attended: boolean | null }[];
 };
-export type EventWithShifts = { id: string; title: string; type: string; startsAt: Date; endsAt: Date | null; location: string; description: string; shifts: ShiftView[] };
+export type EventWithShifts = { id: string; title: string; type: string; startsAt: Date; endsAt: Date | null; location: string; description: string; visibility: "everyone" | "leadership" | "admin"; rsvp: boolean; potluck: boolean; shifts: ShiftView[] };
 
 async function attachShifts(me: CurrentUser, evs: (typeof events.$inferSelect)[]): Promise<EventWithShifts[]> {
   if (!evs.length) return [];
@@ -19,6 +19,7 @@ async function attachShifts(me: CurrentUser, evs: (typeof events.$inferSelect)[]
     .from(shiftSignups).innerJoin(users, eq(users.id, shiftSignups.userId)).where(inArray(shiftSignups.shiftId, shifts.map((s) => s.id))) : [];
   return evs.map((e) => ({
     id: e.id, title: e.title, type: e.type, startsAt: e.startsAt, endsAt: e.endsAt, location: e.location, description: e.description,
+    visibility: e.visibility, rsvp: e.rsvp, potluck: e.potluck,
     shifts: shifts.filter((s) => s.eventId === e.id).map((s) => {
       const people = signups.filter((x) => x.su.shiftId === s.id).map((x) => ({ id: x.su.userId, name: x.name, avatarFileId: x.avatar, attended: x.su.attended }));
       return { id: s.id, label: s.label, startsAt: s.startsAt, endsAt: s.endsAt, capacity: s.capacity, notes: s.notes, taken: people.length, mine: people.some((p) => p.id === me.id), people };

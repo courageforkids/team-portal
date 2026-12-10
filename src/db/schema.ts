@@ -350,9 +350,25 @@ export const events = pgTable("events", {
   location: text("location").notNull().default(""),
   visibility: visibilityEnum("visibility").notNull().default("everyone"),
   projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
+  /** Ask the team "Are you coming?" (Going / Maybe / Can't go). */
+  rsvp: boolean("rsvp").notNull().default(true),
+  /** Potluck: people who are coming say what they're bringing, so there are no repeats. */
+  potluck: boolean("potluck").notNull().default(false),
   createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("events_starts_idx").on(t.startsAt)]);
+
+export const rsvpStatusEnum = pgEnum("rsvp_status", ["going", "maybe", "no"]);
+
+/** One answer per person per event. */
+export const eventRsvps = pgTable("event_rsvps", {
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  status: rsvpStatusEnum("status").notNull(),
+  /** Potluck events: what they're bringing. */
+  bringing: text("bringing").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index("event_rsvps_user_idx").on(t.userId)]);
 
 /* ───────────── Notifications ───────────── */
 
@@ -531,8 +547,10 @@ export const messages = pgTable("messages", {
   editedAt: timestamp("edited_at", { withTimezone: true }),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   deletedById: uuid("deleted_by_id"),
+  /** Random id the sender's device gives each message, so a resend after a dropped connection never posts it twice. */
+  clientId: text("client_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("messages_conv_created_idx").on(t.conversationId, t.createdAt)]);
+}, (t) => [index("messages_conv_created_idx").on(t.conversationId, t.createdAt), uniqueIndex("messages_author_client_uq").on(t.authorId, t.clientId)]);
 
 /* ───────────── Volunteer sign-ups & hours ───────────── */
 

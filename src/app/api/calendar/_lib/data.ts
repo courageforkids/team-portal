@@ -28,6 +28,7 @@ export async function loadCalendarItems(viewer: CurrentUser, from: Date, to: Dat
     start: e.startsAt.toISOString(), end: e.endsAt?.toISOString() ?? null, allDay: e.allDay,
     location: e.location, description: e.description, visibility: e.visibility,
     projectId: showProjects ? e.projectId : null, projectName: showProjects ? projectName : null,
+    rsvp: e.rsvp, potluck: e.potluck,
   }));
   for (const t of taskRows) {
     if (!t.dueAt || t.status === "canceled" || t.status === "excused") continue;

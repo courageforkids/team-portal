@@ -10,8 +10,7 @@ import { addSystemMessage, conversationAccess, conversationMembersList, dmKeyFor
 import { findMentionedIds } from "@/lib/mentions";
 import { prepareUploads, storePrepared } from "./storage";
 import { rateLimit } from "./rate-limit";
-import { sendPush } from "./push";
-import { adminIds, notify } from "./notify";
+import { adminIds, notify, pushAll } from "./notify";
 import { audit } from "./audit";
 import type { ActionResult } from "@/lib/action";
 
@@ -24,7 +23,7 @@ async function activeUsers(ids: string[]) {
 }
 
 /** Phone alert to members who haven't read it, aren't muted, and haven't been alerted for this chat in the last minute. */
-async function pushNewMessage(conversationId: string, senderId: string, senderName: string, title: string | null, kind: string, preview: string, skip: string[] = []) {
+async function pushNewMessage(conversationId: string, messageId: string, senderId: string, senderName: string, title: string | null, kind: string, preview: string, skip: string[] = []) {
   const cutoff = new Date(Date.now() - 60_000);
   const targets = await db.select({ userId: conversationMembers.userId }).from(conversationMembers).where(and(
     eq(conversationMembers.conversationId, conversationId), eq(conversationMembers.muted, false),
@@ -36,7 +35,7 @@ async function pushNewMessage(conversationId: string, senderId: string, senderNa
     .where(and(eq(conversationMembers.conversationId, conversationId), inArray(conversationMembers.userId, ids)));
   const first = senderName.split(" ")[0];
   const heading = kind === "dm" ? senderName : `${first} in ${title ?? "a chat"}`;
-  await Promise.allSettled(ids.map((id) => sendPush(id, { title: heading, body: preview.slice(0, 140) || "📷 Photo", href: `/messages/${conversationId}`, tag: `chat:${conversationId}` })));
+  await pushAll(ids, { title: heading, body: preview.slice(0, 140) || "📷 Photo", href: `/messages/${conversationId}?highlight=${messageId}`, tag: `chat:${conversationId}` });
 }
 
 export async function sendMessageAction(_: unknown, fd: FormData): Promise<ActionResult<{ id: string }>> {
@@ -55,7 +54,17 @@ export async function sendMessageAction(_: unknown, fd: FormData): Promise<Actio
     const replyToId = replyRaw && /^[0-9a-f-]{36}$/.test(replyRaw)
       ? (await db.select({ id: messages.id }).from(messages).where(and(eq(messages.id, replyRaw), eq(messages.conversationId, conversationId))).limit(1))[0]?.id ?? null
       : null;
-    const [msg] = await db.insert(messages).values({ conversationId, authorId: me.id, body, replyToId }).returning();
+    // A resend of a message that already went through (the reply got lost) returns the original instead of posting it twice.
+    const clientId = /^[A-Za-z0-9-]{8,64}$/.test(str(fd, "clientId")) ? str(fd, "clientId") : null;
+    if (clientId) {
+      const dup = (await db.select({ id: messages.id }).from(messages).where(and(eq(messages.authorId, me.id), eq(messages.clientId, clientId))).limit(1))[0];
+      if (dup) return { ok: true, data: { id: dup.id } };
+    }
+    const [msg] = await db.insert(messages).values({ conversationId, authorId: me.id, body, replyToId, clientId }).onConflictDoNothing().returning();
+    if (!msg) {
+      const dup = (await db.select({ id: messages.id }).from(messages).where(and(eq(messages.authorId, me.id), eq(messages.clientId, clientId!))).limit(1))[0];
+      return { ok: true, data: { id: dup.id } };
+    }
     await db.update(conversationMembers).set({ typingAt: null }).where(and(eq(conversationMembers.conversationId, conversationId), eq(conversationMembers.userId, me.id)));
     if (prepared.length) {
       try { await storePrepared(prepared, { type: "message", id: msg.id }, me.id); }
@@ -76,7 +85,7 @@ export async function sendMessageAction(_: unknown, fd: FormData): Promise<Actio
     }
     // Phone alerts go out after the reply, so a big chat never makes the sender wait (or time out and resend).
     const conv = access.conv;
-    after(() => pushNewMessage(conversationId, me.id, me.name, conv.title, conv.kind, body, mentioned).catch((e) => console.error("[chat push]", e)));
+    after(() => pushNewMessage(conversationId, msg.id, me.id, me.name, conv.title, conv.kind, body, mentioned).catch((e) => console.error("[chat push]", e)));
     return { ok: true, data: { id: msg.id } };
   });
 }

@@ -22,7 +22,7 @@ export async function signInAction(_: unknown, fd: FormData): Promise<ActionResu
     const next = str(fd, "next");
     if (!email || !password) throw new UserError("Enter your email and password.");
     const ip = await clientIp();
-    if (!(await rateLimit(`login:ip:${ip}`, Number(process.env.LOGIN_IP_LIMIT ?? 30), 900)) || !(await rateLimit(`login:email:${email}`, 8, 900)))
+    if (!(await rateLimit(`login:ip:${ip}`, Number(process.env.LOGIN_IP_LIMIT ?? 200), 900)) || !(await rateLimit(`login:email:${email}`, 8, 900)))
       throw new UserError("Too many sign-in attempts. Please wait 15 minutes and try again.");
     const u = (await db.select().from(users).where(eq(users.email, email)).limit(1))[0];
     const ok = await verifyPassword(password, u?.passwordHash);

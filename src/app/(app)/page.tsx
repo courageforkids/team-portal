@@ -23,6 +23,8 @@ import { TaskCard, DueChip } from "@/components/tasks/task-bits";
 import { WelcomeCard } from "@/components/home/welcome-card";
 import { PushPrompt } from "@/components/home/push-toggle";
 import { vapidPublicKey } from "@/server/push";
+import { unansweredRsvps } from "@/server/rsvp";
+import { RsvpButtons } from "@/components/calendar/rsvp-card";
 import { ago, DEFAULT_TZ, fmtDate, fmtDateTime } from "@/lib/dates";
 import { isOverdue, OPEN_FOR_ASSIGNEE, PRIORITY_RANK } from "@/lib/task-meta";
 import { cn } from "@/lib/cn";
@@ -72,7 +74,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select({ pollId: pollVotes.pollId }).from(pollVotes).where(eq(pollVotes.userId, me.id)),
     db.select({ s: shoutouts, from: users.name }).from(shoutouts).leftJoin(users, eq(users.id, shoutouts.fromId)).orderBy(desc(shoutouts.createdAt)).limit(1),
   ]);
-  const [countdowns, bdays] = await Promise.all([upcomingCountdowns(2), birthdaysToday()]);
+  const [countdowns, bdays, toRsvp] = await Promise.all([upcomingCountdowns(2), birthdaysToday(), unansweredRsvps(me)]);
   const votedIds = new Set(myVotes.map((v) => v.pollId));
   const pollsToVote = openPolls.filter((p) => !p.closedAt && !(p.closesAt && p.closesAt <= now) && !votedIds.has(p.id) && audienceMatches(p.audience, me));
   const shout = latestShout[0];
@@ -151,6 +153,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <ArrowRight className="h-4 w-4 shrink-0 text-brand-ink" />
         </Link>
       )}
+
+      {toRsvp.map((e) => (
+        <div key={e.id} className="flex flex-col gap-3 rounded-xl border border-brand/30 bg-brand-soft px-4 py-3 text-sm sm:flex-row sm:items-center">
+          <Link href={`/volunteer/events/${e.id}`} className="min-w-0 flex-1 hover:underline">
+            <b className="text-fg">Coming to {e.title}?</b>{" "}
+            <span className="text-fg-2">{e.allDay ? fmtDate(e.startsAt, tz, "EEE, MMM d") : fmtDateTime(e.startsAt, tz)}{e.location ? ` · ${e.location}` : ""}</span>
+          </Link>
+          <div className="sm:w-80"><RsvpButtons eventId={e.id} current={null} potluck={e.potluck} compact potluckHref={`/volunteer/events/${e.id}`} /></div>
+        </div>
+      ))}
 
       {bdays.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/60 bg-accent-soft px-4 py-3 text-sm">
@@ -266,7 +278,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 {upcomingEvents.map((e) => (
                   <li key={e.id} className="flex gap-3 text-sm">
                     <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-                    <div className="min-w-0"><div className="font-medium">{e.title}</div><div className="text-xs text-muted">{e.allDay ? fmtDate(e.startsAt, tz, "EEE, MMM d") : fmtDateTime(e.startsAt, tz)}{e.location ? ` · ${e.location}` : ""}</div></div>
+                    <div className="min-w-0"><Link href={`/volunteer/events/${e.id}`} className="font-medium hover:underline">{e.title}</Link><div className="text-xs text-muted">{e.allDay ? fmtDate(e.startsAt, tz, "EEE, MMM d") : fmtDateTime(e.startsAt, tz)}{e.location ? ` · ${e.location}` : ""}</div></div>
                   </li>
                 ))}
               </ul>

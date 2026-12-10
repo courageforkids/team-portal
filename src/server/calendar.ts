@@ -81,7 +81,8 @@ export async function saveEventAction(_prev: ActionResult<unknown> | null, fd: F
         throw new UserError("That project no longer exists.");
     } else projectId = null;
 
-    const values = { ...input, allDay, startsAt, endsAt, projectId };
+    const rsvp = bool(fd, "rsvp");
+    const values = { ...input, allDay, startsAt, endsAt, projectId, rsvp, potluck: rsvp && bool(fd, "potluck") };
     if (id) {
       if (!UUID_RE.test(id)) throw new UserError("That event no longer exists.");
       const updated = await db.update(events).set(values).where(eq(events.id, id)).returning({ id: events.id });

@@ -369,9 +369,9 @@ function EventDetailDialog({ item, ctx, onClose, onEdit }: { item: CalItem | nul
           </dl>
           {it.description && <div className="border-t border-line pt-4"><RichText text={it.description} className="text-sm" /></div>}
           {it.kind === "event" && it.type === "meeting" && <StartNotesButton eventId={it.id} label="Meeting agenda & notes" className="w-full justify-center" />}
-          {it.kind === "event" && it.type !== "meeting" && (
+          {it.kind === "event" && (it.type !== "meeting" || it.rsvp) && (
             <Link href={`/volunteer/events/${it.id}`} className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-semibold text-brand-ink transition hover:border-brand/40 hover:bg-brand-soft">
-              {ctx.isAdmin ? "Volunteer sign-ups & attendance" : "Volunteer sign-ups"}<span aria-hidden>→</span>
+              {it.rsvp ? (it.potluck ? "RSVP & what you're bringing" : it.type === "meeting" ? "RSVP" : "RSVP & sign-ups") : ctx.isAdmin ? "Volunteer sign-ups & attendance" : "Volunteer sign-ups"}<span aria-hidden>→</span>
             </Link>
           )}
           {ctx.isAdmin && it.kind === "event" && (

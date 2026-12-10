@@ -1,5 +1,5 @@
 /* Courage for Kids Team Portal — service worker for phone notifications. */
-const PAGES = "cfk-pages-v1" /* sw v2: instant launch */, ASSETS = "cfk-assets-v1", DATA = "cfk-data-v1";
+const PAGES = "cfk-pages-v1" /* sw v3: notification taps open the item in a running app */, ASSETS = "cfk-assets-v1", DATA = "cfk-data-v1";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   const keep = [PAGES, ASSETS, DATA];
@@ -90,8 +90,12 @@ self.addEventListener("notificationclick", (event) => {
   const url = new URL(href, self.location.origin).href;
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of all) {
-      if (new URL(c.url).origin === self.location.origin) { await c.focus(); if ("navigate" in c) return c.navigate(url); return; }
+    const open = all.find((c) => new URL(c.url).origin === self.location.origin);
+    if (open) {
+      // The app is already running: bring it forward and have it open the item (works whether or not this worker controls it).
+      try { await open.focus(); } catch (e) {}
+      open.postMessage({ type: "cfk-open", href });
+      return;
     }
     return self.clients.openWindow(url);
   })());
