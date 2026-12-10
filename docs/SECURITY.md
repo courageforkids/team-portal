@@ -5,7 +5,7 @@ The portal is used by students, including minors. Defaults are privacy-first.
 ## Accounts
 - **No public registration.** Accounts are created only from an administrator's invitation link (single use, expires in 7 days, stored as a SHA-256 hash).
 - Passwords: scrypt (N=16384) with per-user salt; at least 10 characters with a number or symbol.
-- Sessions: random 256-bit token in an `httpOnly`, `SameSite=Lax`, `Secure` cookie; only its hash is stored. 30-day sliding expiry. Password changes/resets sign out other devices. Deactivating a member deletes all their sessions immediately.
+- Sessions: random 256-bit token in an `httpOnly`, `SameSite=Lax`, `Secure` cookie; only its hash is stored. 1-year sliding expiry (the server session and the browser cookie both renew whenever the app is opened). Password changes/resets sign out other devices. Deactivating a member deletes all their sessions immediately.
 - Rate limits (stored in Postgres, so they work across servers): sign-in 8 attempts / 15 min per email and 30 per IP; reset requests 3/hour per email; password changes 5 / 15 min.
 - Sign-in errors never reveal whether an email exists.
 
