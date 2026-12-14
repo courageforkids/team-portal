@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12 Days of Courage</title>
+<meta name="description" content="A little window for every day until Christmas, from Courage for Kids.">
+<meta property="og:title" content="12 Days of Courage">
+<meta property="og:description" content="A little window for every day until Christmas, from Courage for Kids.">
+<meta name="theme-color" content="#0f1c3f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f1c3f; --navy-2:#182a5a; --navy-3:#24397a;
+  --gold:#e9b949; --gold-2:#f6d98a; --cream:#fbf6ec; --paper:#fffdf8;
+  --red:#c8323c; --ink:#1d2540; --muted:#5b6380; --snow:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--navy);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.screen{position:relative;z-index:2;min-height:100svh;overflow:hidden;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px}
+.screen.on{display:flex}
+
+/* ---------- 1. envelope ---------- */
+#s-letter{background:radial-gradient(120% 80% at 50% 0%,#fdf3e6 0%,#f3e3d3 60%,#e9d3c3 100%)}
+.env-wrap{width:min(340px,86vw);text-align:center}
+.env{position:relative;width:100%;aspect-ratio:1.45;background:#fbeee8;border-radius:10px;
+  box-shadow:0 18px 40px rgba(80,40,30,.18);overflow:hidden;cursor:pointer;
+  border:10px solid transparent;
+  border-image:repeating-linear-gradient(45deg,var(--red) 0 12px,#fff 12px 24px,var(--navy-3) 24px 36px,#fff 36px 48px) 10;
+  animation:bob 3.2s ease-in-out infinite}
+.env:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.5%,rgba(200,120,110,.25) 50%,transparent 50.5%),linear-gradient(to bottom left,transparent 49.5%,rgba(200,120,110,.25) 50%,transparent 50.5%);background-size:100% 62%;background-repeat:no-repeat}
+.stamp{position:absolute;top:10px;right:12px;width:46px;height:54px;background:var(--navy);border:3px dotted #fff;outline:2px solid var(--navy);display:grid;place-items:center;color:var(--gold);font-size:22px}
+.postmark{position:absolute;top:16px;right:56px;width:44px;height:44px;border:2px solid rgba(29,37,64,.35);border-radius:50%;font-size:7px;letter-spacing:.08em;color:rgba(29,37,64,.5);display:grid;place-items:center;text-align:center;line-height:1.2;transform:rotate(-12deg)}
+.env-to{position:absolute;left:0;right:0;bottom:22%;font-family:Caveat,cursive;font-size:34px;color:var(--red)}
+.seal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e65b63,var(--red) 60%,#8f1d25);box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;color:#ffd9d9;font-size:18px}
+.hint{margin-top:22px;font-family:Caveat,cursive;font-size:22px;color:#8a5f56}
+.env.opening{animation:open .7s ease forwards}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-.6deg)}}
+@keyframes open{to{transform:scale(1.15) translateY(-20px);opacity:0}}
+
+/* ---------- 2. note ---------- */
+#s-note{background:radial-gradient(120% 80% at 50% 0%,#fdf3e6 0%,#f3e3d3 60%,#e9d3c3 100%)}
+.note{width:min(360px,88vw);background:var(--paper);padding:26px 24px 22px;box-shadow:0 14px 34px rgba(80,40,30,.18);transform:rotate(-1.2deg);position:relative;animation:pop .5s ease both}
+.note:after{content:"🌿";position:absolute;right:14px;bottom:10px;font-size:26px;opacity:.85}
+.note-date{font-family:Caveat,cursive;font-size:20px;color:var(--muted);text-align:right}
+.note p{font-family:Caveat,cursive;font-size:25px;line-height:1.25;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;font-weight:800;border-radius:999px;padding:12px 22px;font-size:15px;box-shadow:0 6px 16px rgba(200,50,60,.35);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.gold{background:var(--gold);color:var(--navy);box-shadow:0 6px 16px rgba(233,185,73,.35)}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.3)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) rotate(-1.2deg)}}
+
+/* ---------- 3. calendar ---------- */
+#s-cal{justify-content:flex-start;padding-top:22px;background:
+  radial-gradient(60% 40% at 50% 0%,rgba(80,110,200,.35),transparent 70%),
+  linear-gradient(#0b1533 0%,#14244f 55%,#1d3266 100%)}
+.title{text-align:center;color:#fff;margin-bottom:6px}
+.title .for{font-family:Fraunces,serif;font-style:italic;font-size:clamp(34px,10vw,46px);color:var(--gold-2);text-shadow:0 2px 12px rgba(233,185,73,.35)}
+.title .sub{letter-spacing:.32em;font-size:12px;font-weight:800;color:#dfe6ff;margin-top:2px}
+.title .from{font-family:Caveat,cursive;font-size:20px;color:#c9d3f5;margin-top:4px}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:
+ radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),
+ radial-gradient(1.5px 1.5px at 70% 12%,#fff,transparent),radial-gradient(1px 1px at 88% 26%,#fff,transparent),
+ radial-gradient(1px 1px at 55% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 40%,#fff,transparent),
+ radial-gradient(1px 1px at 93% 44%,#fff,transparent)}
+.scene{position:relative;width:min(380px,92vw);margin-top:10px}
+.roof{position:relative;height:88px}
+.roof svg{position:absolute;inset:0;width:100%;height:100%}
+.house{position:relative;background:linear-gradient(#2b4a93,#233f80);border-radius:0 0 6px 6px;padding:18px 16px 0;
+  box-shadow:0 20px 50px rgba(0,0,0,.4), inset 0 0 0 3px rgba(233,185,73,.55)}
+.house:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,#fff 0 14px,#f2f5ff 14px 22px);border-radius:0 0 8px 8px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.garland{position:absolute;left:-6px;right:-6px;top:4px;height:18px;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px;padding-top:14px}
+.win{position:relative;aspect-ratio:.78;border-radius:40px 40px 6px 6px;background:#0d1a3b;
+  border:4px solid #f4ead5;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 3px 0 #c9b48a;overflow:hidden}
+.win .glass{position:absolute;inset:0;background:linear-gradient(160deg,#1a2c5c,#0c173a);transition:background .4s}
+.win .bars:before,.win .bars:after{content:"";position:absolute;background:#f4ead5;z-index:2}
+.win .bars:before{left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%)}
+.win .bars:after{top:46%;left:0;right:0;height:3px}
+.win .num{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;z-index:3;font-family:Fraunces,serif;font-weight:700;font-size:20px;color:var(--navy);background:#f4ead5;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.win .sill{position:absolute;left:-6px;right:-6px;bottom:-2px;height:9px;background:#fff;border-radius:6px;z-index:4}
+.win.ready .glass{background:radial-gradient(circle at 50% 60%,#ffe9a8,#f2b84b 55%,#c9792a)}
+.win.ready{animation:glow 2.4s ease-in-out infinite}
+.win.ready .num{background:#fff;color:var(--red)}
+.win.opened .glass{background:radial-gradient(circle at 50% 55%,#fff6d6,#f8d77f 60%,#e7a948)}
+.win.opened .num{background:var(--gold);color:var(--navy)}
+.win.opened:after{content:"✓";position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:#7a4a12;z-index:3}
+.win.locked .num{background:#c9cfe0;color:#56607e}
+.win.locked:after{content:"🔒";position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;z-index:3;opacity:.7}
+.win.shake{animation:shake .4s}
+@keyframes glow{50%{box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 3px 0 #c9b48a,0 0 22px 4px rgba(255,210,110,.55)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.door-row{display:flex;justify-content:center;margin-top:18px}
+.door{width:74px;height:92px;border-radius:38px 38px 0 0;background:linear-gradient(#b5303a,#8f1f28);border:4px solid #f4ead5;border-bottom:0;position:relative;display:grid;place-items:center}
+.door .wreath{width:38px;height:38px;border-radius:50%;border:7px solid #2f7a4b;box-shadow:0 0 0 2px #1f5a35 inset;position:relative;top:-10px}
+.door .wreath:after{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:12px;height:10px;background:var(--red);border-radius:3px}
+.door .knob{position:absolute;right:12px;top:58%;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.ground{height:34px;background:linear-gradient(#fff,#e3eaff);border-radius:50% 50% 0 0/100% 100% 0 0;margin:-4px -12px 0;position:relative;z-index:1}
+.lamp{position:absolute;bottom:30px;width:8px;height:120px;background:#0a1430;border-radius:3px}
+.lamp:before{content:"";position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:20px;height:24px;background:radial-gradient(#fff3c4,#f0b44a);border:3px solid #0a1430;border-radius:4px;box-shadow:0 0 26px 8px rgba(255,208,110,.45)}
+.lamp.l{left:-30px}.lamp.r{right:-30px}
+@media(max-width:460px){.lamp{display:none}}
+.tree{position:absolute;bottom:22px;left:-44px;width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:90px solid #2f7a4b;filter:drop-shadow(0 0 0 #fff)}
+.legend{color:#c9d3f5;font-size:13px;text-align:center;margin-top:16px;max-width:340px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 10px}
+.footer{color:#9fb0e0;font-size:12px;text-align:center;margin:8px 0 26px;line-height:1.6}
+.footer a{color:var(--gold-2);text-decoration:none;font-weight:700}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(6,12,30,.6);backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.sheet{width:min(520px,100vw);max-height:92svh;overflow:auto;background:var(--cream);border-radius:22px 22px 0 0;padding:22px 20px 30px;animation:up .35s ease both;position:relative}
+@media(min-width:620px){.modal{align-items:center}.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:18px}
+.kicker{font-size:12px;letter-spacing:.2em;font-weight:800;color:var(--red);text-transform:uppercase}
+.sheet h2{font-family:Fraunces,serif;font-size:28px;line-height:1.15;margin:6px 0 12px;color:var(--navy)}
+.sheet p{font-size:16px;line-height:1.55;margin:10px 0}
+.sheet .hand{font-family:Caveat,cursive;font-size:24px;line-height:1.3;color:var(--navy)}
+.sheet ul{margin:10px 0 10px 4px;list-style:none}
+.sheet li{padding:7px 0 7px 30px;position:relative;font-size:16px;line-height:1.45}
+.sheet li:before{content:"★";position:absolute;left:4px;color:var(--gold);font-size:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(15,28,63,.06)}
+.stat b{display:block;font-family:Fraunces,serif;font-size:30px;color:var(--navy)}
+.stat span{font-size:13px;color:var(--muted)}
+.box{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px rgba(15,28,63,.06)}
+.box.gold{background:#fff6dc;border:1px solid #f0d58c}
+.src{font-size:12px;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cta a{text-decoration:none}
+.color-page{background:#fff;border-radius:14px;padding:10px;margin:12px 0}
+.color-page svg{width:100%;height:auto;display:block}
+.sign{font-family:Caveat,cursive;font-size:26px;color:var(--red);margin-top:6px}
+.todo{background:#ffe9e9;border:1px dashed #d55;color:#a22;border-radius:8px;padding:2px 6px;font-size:13px;font-weight:700}
+
+/* share */
+.field{display:block;margin:10px 0}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #d9d2c3;font:inherit;font-size:16px;background:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+
+@media print{
+  body *{visibility:hidden}
+  #printable,#printable *{visibility:visible}
+  #printable{position:fixed;inset:0;padding:20px;background:#fff}
+}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<!-- 1. envelope -->
+<section class="screen on" id="s-letter">
+  <div class="env-wrap">
+    <div class="env" id="env" role="button" tabindex="0" aria-label="Open your letter">
+      <div class="postmark">SPARTAN-<br>BURG SC<br>DEC 2026</div>
+      <div class="stamp">★</div>
+      <div class="seal">♥</div>
+      <div class="env-to" id="envTo">for you</div>
+    </div>
+    <div class="hint">a letter for you, tap to open</div>
+  </div>
+</section>
+
+<!-- 2. note -->
+<section class="screen" id="s-note">
+  <div class="note">
+    <div class="note-date">december 2026</div>
+    <p id="noteText">a little window for every day until Christmas. open one each morning, and thank you for being part of our year.</p>
+    <p style="font-size:21px;margin-top:12px">— Team Courage 💛</p>
+  </div>
+  <div style="margin-top:26px"><button class="btn" id="openCal">open your calendar →</button></div>
+</section>
+
+<!-- 3. calendar -->
+<section class="screen" id="s-cal">
+  <div class="stars"></div>
+  <div class="title">
+    <div class="for" id="calFor">12 Days of Courage</div>
+    <div class="sub">12 DAYS OF COURAGE</div>
+    <div class="from" id="calFrom">with love from Team Courage</div>
+  </div>
+
+  <div class="scene">
+    <div class="lamp l"></div><div class="lamp r"></div>
+    <div class="roof">
+      <svg viewBox="0 0 380 88" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M6 88 L190 8 L374 88 Z" fill="#1a2f66"/>
+        <path d="M0 88 L190 2 L380 88 L366 88 L190 16 L14 88 Z" fill="#fff"/>
+        <path d="M40 74 Q60 64 80 70 Q100 58 122 62 Q140 50 160 54" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".9"/>
+        <circle cx="190" cy="44" r="16" fill="#0d1a3b" stroke="#f4ead5" stroke-width="4"/>
+        <path d="M190 32 l3.5 8 8.5 .6 -6.5 5.5 2 8.4 -7.5 -4.6 -7.5 4.6 2 -8.4 -6.5 -5.5 8.5 -.6z" fill="#e9b949"/>
+      </svg>
+    </div>
+    <div class="house">
+      <svg class="garland" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 4 Q50 18 100 4 Q150 18 200 4 Q250 18 300 4 Q350 18 400 4" stroke="#2f7a4b" stroke-width="5" fill="none"/>
+        <g fill="#e9b949"><circle cx="50" cy="11" r="3"/><circle cx="150" cy="11" r="3"/><circle cx="250" cy="11" r="3"/><circle cx="350" cy="11" r="3"/></g>
+        <g fill="#c8323c"><circle cx="100" cy="5" r="3"/><circle cx="200" cy="5" r="3"/><circle cx="300" cy="5" r="3"/></g>
+      </svg>
+      <div class="grid" id="grid"></div>
+      <div class="door-row"><div class="door"><div class="wreath"></div><div class="knob"></div></div></div>
+    </div>
+    <div class="ground"></div>
+  </div>
+
+  <div class="legend" id="legend">A new window lights up every morning, Dec 14 to Christmas.</div>
+  <div class="actions">
+    <button class="btn gold" id="shareBtn">🎁 Send one to a friend</button>
+    <a class="btn ghost" id="igLink" target="_blank" rel="noopener">Follow us</a>
+  </div>
+  <div class="footer">
+    Made with love by <a id="siteLink" target="_blank" rel="noopener">Courage for Kids</a><br>
+    a nonprofit run by teens in Spartanburg, SC, bringing comfort, joy &amp; courage to kids fighting cancer
+  </div>
+</section>
+
+<!-- modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <button class="close" id="mClose" aria-label="Close">✕</button>
+    <div class="kicker" id="mKick"></div>
+    <h2 id="mTitle"></h2>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="printable" style="display:none"></div>
+
+<script>
+/* =========================================================
+   EDIT THESE: links and details for Courage for Kids
+   ========================================================= */
+const CFG = {
+  year: 2026,
+  firstDay: 14,                       // Dec 14 = Day 1
+  website: "https://www.teamcourageforkids.org",
+  donateUrl: "https://www.teamcourageforkids.org",   // TODO: real donate page
+  instagram: "https://www.instagram.com/teamcourageforkids",
+  playlistUrl: "",                    // TODO: paste the Spotify link here
+  boxesDelivered: "22",
+  raised: "$3,000+",
+};
+
+/* Windows appear in this shuffled order on the house (like a real advent calendar) */
+const ORDER = [7, 2, 11, 4, 9, 1, 12, 5, 8, 3, 10, 6];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params = new URLSearchParams(location.search);
+const clean = v => (v || "").replace(/[^\p{L}\p{N} .'\-]/gu, "").trim().slice(0, 24);
+const toName = clean(params.get("for"));
+const fromName = clean(params.get("from"));
+const preview = params.get("preview") === "all";
+
+/* ---------- the 12 windows ---------- */
+const DAYS = [
+  { t:"A letter from Jacob", k:"Day 1 · Dec 14", body:()=>`
+    <p class="hand">${toName ? "Dear " + esc(toName) + "," : "Hi friend,"}</p>
+    <p>A year ago, Courage for Kids was just an idea. This year, a group of teenagers in Spartanburg turned it into a real nonprofit, packed our first Courage Boxes, and delivered them to kids fighting cancer.</p>
+    <p>None of that happens without people like you: the likes, the shares, the donations, the "how can I help?" messages. So for the next 12 days, we wanted to give a little something back.</p>
+    <p>Open a window each morning. Some are fun, some are behind the scenes, and a couple are small ways to help a kid feel brave.</p>
+    <p class="sign">— Jacob, Founder of Courage for Kids</p>` },
+
+  { t:"What's inside a Courage Box?", k:"Day 2 · Dec 15", body:()=>`
+    <p>Every Courage Box is packed by our team and delivered to kids in the hospital. Each one is made to bring three things: <b>comfort, joy, and courage.</b></p>
+    <ul>
+      <li><b>Comfort:</b> <span class="todo">fill in: cozy items, e.g. blanket</span></li>
+      <li><b>Joy:</b> <span class="todo">fill in: fun items, e.g. toys, games</span></li>
+      <li><b>Courage:</b> <span class="todo">fill in: e.g. handwritten card</span></li>
+    </ul>
+    <p>On November 3, we delivered our very first ${esc(CFG.boxesDelivered)} boxes to Prisma Health Children's Hospital. 💛</p>` },
+
+  { t:"Meet Team Courage", k:"Day 3 · Dec 16", body:()=>`
+    <p>Courage for Kids is run entirely by teenagers from Spartanburg, SC. We plan the fundraisers, pack the boxes, make the posts, and show up at events, all around school, sports and everything else.</p>
+    <div class="box gold"><p style="margin:0">We started this because no kid should have to be brave alone, especially during the holidays.</p></div>
+    <p>Want to see our faces? Our Instagram has the whole crew. 👇</p>
+    <div class="cta"><a class="btn" href="${CFG.instagram}" target="_blank" rel="noopener">See the team on Instagram</a></div>` },
+
+  { t:"Today's kindness challenge", k:"Day 4 · Dec 17", body:()=>`
+    <p>Today, do one small, kind thing for someone who's having a hard week:</p>
+    <ul>
+      <li>Text someone "thinking of you, no need to reply."</li>
+      <li>Drop off a coffee or a snack for a nurse, a teacher, or a neighbor.</li>
+      <li>Write a note to someone who's been brave this year and tell them.</li>
+    </ul>
+    <p>Kids in the hospital feel the same things we all do: nervous, bored, homesick. A little kindness goes a long way.</p>
+    <p class="hand">Did it? Tag us @teamcourageforkids. We'd love to see. ✨</p>` },
+
+  { t:"Our year, by the numbers", k:"Day 5 · Dec 18", body:()=>`
+    <div class="stats">
+      <div class="stat"><b>${esc(CFG.boxesDelivered)}</b><span>Courage Boxes delivered (our first round!)</span></div>
+      <div class="stat"><b>${esc(CFG.raised)}</b><span>raised for kids fighting cancer</span></div>
+      <div class="stat"><b>1</b><span>children's hospital so far</span></div>
+      <div class="stat"><b>100%</b><span>run by teens</span></div>
+    </div>
+    <p>Every one of these numbers came from our community showing up. Thank you.</p>` },
+
+  { t:"The Team Courage playlist", k:"Day 6 · Dec 19", body:()=>`
+    <p>Our team's favorite songs for wrapping presents, packing boxes, and dancing in the kitchen. 🎶</p>
+    ${CFG.playlistUrl
+      ? `<div class="cta"><a class="btn" href="${CFG.playlistUrl}" target="_blank" rel="noopener">▶ Listen on Spotify</a></div>`
+      : `<ul>
+          <li>All I Want for Christmas Is You – Mariah Carey</li>
+          <li>Rockin' Around the Christmas Tree – Brenda Lee</li>
+          <li>Feliz Navidad – José Feliciano</li>
+          <li>Underneath the Tree – Kelly Clarkson</li>
+          <li>Last Christmas – Wham!</li>
+          <li>Brave – Sara Bareilles</li>
+          <li>Fight Song – Rachel Platten</li>
+          <li>Count on Me – Bruno Mars</li>
+        </ul>`}
+    <p class="hand">Turn it up. 🎄</p>` },
+
+  { t:"Why this matters", k:"Day 7 · Dec 20", body:()=>`
+    <div class="box gold">
+      <p style="margin:0 0 6px"><b>About 15,000 children and teens</b> in the U.S. are diagnosed with cancer every year.</p>
+      <p style="margin:0">Cancer is the <b>leading cause of death by disease</b> for children in the U.S. past infancy.</p>
+    </div>
+    <p class="src">Source: American Cancer Society</p>
+    <p>Behind every number is a kid who'd rather be at school, at practice, or home for the holidays. Many spend weeks or months in the hospital.</p>
+    <p>That's who every Courage Box is for: a reminder that a whole community is in their corner.</p>` },
+
+  { t:"A coloring page for you", k:"Day 8 · Dec 21", body:()=>`
+    <p>For the little ones at home (or the grown-ups who need a break). Print it, color it, and send us a photo!</p>
+    <div class="color-page" id="colorArt">${COLOR_SVG}</div>
+    <div class="cta"><button class="btn" id="printBtn">🖨 Print it</button></div>` },
+
+  { t:"Give a kid a Courage Box", k:"Day 9 · Dec 22", body:()=>`
+    <p>Here's the part where we ask, just once. 🙂</p>
+    <p>If this calendar made you smile, consider helping us pack the next round of Courage Boxes for kids spending the holidays in the hospital.</p>
+    <div class="box gold"><p style="margin:0">Courage for Kids is a 501(c)(3) nonprofit. Your gift helps us pack and deliver more Courage Boxes to kids fighting cancer, and donations are tax-deductible.</p></div>
+    <div class="cta">
+      <a class="btn" href="${CFG.donateUrl}" target="_blank" rel="noopener">💛 Donate</a>
+      <button class="btn gold" data-share>🎁 Share this calendar</button>
+    </div>
+    <p class="src" style="margin-top:12px">Can't give right now? Sharing this calendar helps just as much.</p>` },
+
+  { t:"Our favorite moment", k:"Day 10 · Dec 23", body:()=>`
+    <p>If we had to pick one moment from this year: <b>November 3</b>, the day we drove our first ${esc(CFG.boxesDelivered)} Courage Boxes to Prisma Health Children's Hospital.</p>
+    <p>A trunk full of boxes, a team that had worked so hard to get there, and the feeling that something we built was actually going to reach a kid who needed it.</p>
+    <p>A close second? Getting to share our story on the local news. If you haven't seen it, it's on our Instagram. 📺</p>
+    <div class="cta"><a class="btn" href="${CFG.instagram}" target="_blank" rel="noopener">Watch on Instagram</a></div>` },
+
+  { t:"A Christmas Eve story", k:"Day 11 · Dec 24", body:()=>`
+    <p class="hand" style="font-size:22px">Santa's Helpers</p>
+    <p>On Christmas Eve, the North Pole was in chaos. Eighteen minutes to takeoff. Elves were sprinting, the bow machine was bowing everything in sight, and Santa was hopping around on one boot.</p>
+    <p>Then a young elf named Pip found a letter that stopped him cold. It didn't ask for a toy. It said: <i>"Dear Santa, I'm in the hospital this Christmas. Can you send me some brave?"</i></p>
+    <p>The whole workshop went quiet. They could build anything, but nobody knew how to make <i>brave.</i></p>
+    <p>Santa read the letter twice. Then he looked into his snow globe, and far away, in a little town in South Carolina, he saw a garage full of teenagers packing boxes, writing cards, and laughing while they worked.</p>
+    <p>Santa smiled. <i>"I can't be everywhere, Pip,"</i> he said. <i>"That's why I have helpers."</i></p>
+    <p class="hand">Merry Christmas Eve. Thank you for being one of the helpers. 🎄</p>` },
+
+  { t:"Merry Christmas!", k:"Day 12 · Dec 25", confetti:true, body:()=>`
+    ${toName ? `<p class="hand" style="font-size:30px;color:var(--red)">Merry Christmas, ${esc(toName)}!</p>` : ""}
+    <div class="box gold" style="text-align:center">
+      <p style="font-family:Fraunces,serif;font-size:24px;margin:6px 0;color:var(--navy)">You're braver than you know.</p>
+      <p class="src" style="margin:0">— from all of us at Team Courage</p>
+    </div>
+    <p>Thank you for opening these windows with us. This year we packed our first boxes. In 2027, we want to reach even more kids, more hospitals, and more families who need a little courage.</p>
+    <p>We hope you'll be part of it.</p>
+    <p class="sign">With love, Team Courage 💛</p>
+    <div class="cta"><a class="btn" href="${CFG.instagram}" target="_blank" rel="noopener">Follow along in 2027</a><button class="btn gold" data-share>🎁 Share</button></div>` },
+];
+
+const COLOR_SVG = `
+<svg viewBox="0 0 400 480" fill="none" stroke="#1d2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Coloring page: a gift box with a star and the words Be Brave">
+  <text x="200" y="58" text-anchor="middle" font-family="Fraunces,serif" font-size="46" font-weight="700" fill="none" stroke="#1d2540" stroke-width="2">Be Brave</text>
+  <path d="M200 82 l12 26 28 3 -21 19 6 28 -25 -14 -25 14 6 -28 -21 -19 28 -3z"/>
+  <path d="M60 110 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z"/>
+  <path d="M330 104 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z"/>
+  <rect x="80" y="250" width="240" height="190" rx="10"/>
+  <rect x="64" y="205" width="272" height="52" rx="10"/>
+  <path d="M180 205 v235 M220 205 v235"/>
+  <path d="M200 205 C160 160 110 165 125 195 C135 215 180 210 200 205 Z"/>
+  <path d="M200 205 C240 160 290 165 275 195 C265 215 220 210 200 205 Z"/>
+  <circle cx="200" cy="203" r="12"/>
+  <path d="M105 300 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 M265 300 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0"/>
+  <path d="M120 370 l10 -16 10 16 z M270 370 l10 -16 10 16 z M105 405 h40 M255 405 h40"/>
+  <path d="M30 470 q20 -18 40 0 q20 -18 40 0 q20 -18 40 0 q20 -18 40 0 q20 -18 40 0 q20 -18 40 0 q20 -18 40 0 q20 -18 40 0 q20 -18 40 0"/>
+  <path d="M40 200 l8 8 M48 200 l-8 8 M44 196 v16 M36 204 h16"/>
+  <path d="M352 230 l8 8 M360 230 l-8 8 M356 226 v16 M348 234 h16"/>
+  <path d="M36 330 l8 8 M44 330 l-8 8 M40 326 v16 M32 334 h16"/>
+  <path d="M356 360 l8 8 M364 360 l-8 8 M360 356 v16 M352 364 h16"/>
+</svg>`;
+
+/* ---------- dates (Eastern time) ---------- */
+function todayET(){
+  const p = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date());
+  const g = t => +p.find(x=>x.type===t).value;
+  return {y:g("year"), m:g("month"), d:g("day")};
+}
+function unlockedCount(){
+  if (preview) return 12;
+  const t = todayET();
+  if (t.y > CFG.year || (t.y === CFG.year && t.m === 12 && t.d > CFG.firstDay + 11) || (t.y > CFG.year)) return 12;
+  if (t.y < CFG.year || t.m < 12) return 0;
+  return Math.max(0, Math.min(12, t.d - CFG.firstDay + 1));
+}
+
+/* ---------- opened state ---------- */
+const KEY = "cfk12_opened_" + CFG.year;
+function getOpened(){ try { return new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { return new Set(); } }
+function markOpened(n){ try { const s=getOpened(); s.add(n); localStorage.setItem(KEY, JSON.stringify([...s])); } catch {} }
+
+/* ---------- screens ---------- */
+const $ = id => document.getElementById(id);
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+
+$("envTo").textContent = toName ? "for " + toName : "for you";
+if (toName) {
+  $("calFor").textContent = toName + "'s";
+  $("noteText").textContent = "a little window for every day until Christmas. open one each morning" + (fromName ? ", a gift from " + fromName + " and all of us." : ". we're so glad you're here.");
+} else {
+  document.querySelector(".title .sub").style.display = "none";
+}
+$("calFrom").textContent = fromName ? "with love from " + fromName + " & Team Courage" : "with love from Team Courage";
+$("siteLink").href = CFG.website; $("igLink").href = CFG.instagram;
+
+function openEnvelope(){ const e=$("env"); e.classList.add("opening"); setTimeout(()=>show("s-note"), 550); }
+$("env").addEventListener("click", openEnvelope);
+$("env").addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openEnvelope(); }});
+$("openCal").addEventListener("click", ()=>{ try{localStorage.setItem("cfk12_seen","1")}catch{}; show("s-cal"); });
+
+/* returning visitors skip the envelope */
+try { if (localStorage.getItem("cfk12_seen") && !params.get("for")) show("s-cal"); } catch {}
+
+/* ---------- build grid ---------- */
+function monthDay(n){ return "Dec " + (CFG.firstDay + n - 1); }
+function renderGrid(){
+  const grid = $("grid"), open = unlockedCount(), opened = getOpened();
+  grid.innerHTML = "";
+  ORDER.forEach(n=>{
+    const b = document.createElement("button");
+    const state = n > open ? "locked" : opened.has(n) ? "opened" : "ready";
+    b.className = "win " + state;
+    b.setAttribute("aria-label", "Day " + n + ", " + monthDay(n) + (state==="locked" ? ", opens soon" : state==="opened" ? ", opened" : ", ready to open"));
+    b.innerHTML = '<div class="glass"></div><div class="bars"></div><div class="num">' + n + '</div><div class="sill"></div>';
+    b.addEventListener("click", ()=>{
+      if (n > unlockedCount()) {
+        b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+        toast("Window " + n + " opens on " + monthDay(n) + " ✨");
+        return;
+      }
+      openDay(n);
+    });
+    grid.appendChild(b);
+  });
+  const t = todayET();
+  if (open === 0) $("legend").textContent = "Window 1 lights up on Dec " + CFG.firstDay + ". See you then!";
+  else if (open < 12) $("legend").textContent = "Today is Day " + open + ". A new window lights up every morning until Christmas.";
+  else $("legend").textContent = "All 12 windows are open. Merry Christmas from Team Courage! 🎄";
+}
+
+/* ---------- modal ---------- */
+function openDay(n){
+  const d = DAYS[n-1];
+  $("mKick").textContent = d.k; $("mTitle").textContent = d.t; $("mBody").innerHTML = d.body();
+  $("modal").classList.add("on"); document.body.style.overflow = "hidden";
+  markOpened(n); renderGrid();
+  $("mBody").querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click", openShare));
+  const pb = $("printBtn"); if (pb) pb.addEventListener("click", printColoring);
+  if (d.confetti) burst();
+  $("mClose").focus();
+}
+function closeModal(){ $("modal").classList.remove("on"); document.body.style.overflow = ""; }
+$("mClose").addEventListener("click", closeModal);
+$("modal").addEventListener("click", e=>{ if (e.target.id==="modal") closeModal(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeModal(); });
+
+/* ---------- share ---------- */
+function openShare(){
+  $("mKick").textContent = "Send a calendar";
+  $("mTitle").textContent = "Give someone 12 Days of Courage";
+  $("mBody").innerHTML = `
+    <p>Type a name and we'll make a calendar just for them, with a letter addressed to them.</p>
+    <div class="field"><label for="shTo">Their first name</label><input id="shTo" maxlength="24" placeholder="e.g. Emma" autocomplete="off"></div>
+    <div class="field"><label for="shFrom">Your first name (optional)</label><input id="shFrom" maxlength="24" placeholder="e.g. Sarah" autocomplete="off"></div>
+    <div class="cta"><button class="btn" id="shGo">🎁 Send it</button></div>
+    <p class="src" style="margin-top:12px">Names are only used in the link you send. We don't save them anywhere.</p>`;
+  $("modal").classList.add("on"); document.body.style.overflow = "hidden";
+  $("shGo").addEventListener("click", async ()=>{
+    const to = clean($("shTo").value), from = clean($("shFrom").value);
+    const u = new URL(location.href.split("?")[0]);
+    if (to) u.searchParams.set("for", to);
+    if (from) u.searchParams.set("from", from);
+    const url = u.toString();
+    const text = to ? "I made you a little Christmas calendar 🎄" : "12 Days of Courage, a little window for every day until Christmas 🎄";
+    if (navigator.share) { try { await navigator.share({title:"12 Days of Courage", text, url}); return; } catch(e){ if (e.name==="AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); toast("Link copied! Paste it in a text 💌"); }
+    catch { prompt("Copy this link:", url); }
+  });
+  setTimeout(()=>$("shTo").focus(), 50);
+}
+$("shareBtn").addEventListener("click", openShare);
+
+function printColoring(){
+  const p = $("printable"); p.style.display = "block";
+  p.innerHTML = COLOR_SVG + '<p style="text-align:center;font-family:Nunito;margin-top:8px">Courage for Kids · @teamcourageforkids</p>';
+  window.print(); setTimeout(()=>{ p.style.display="none"; p.innerHTML=""; }, 500);
+}
+
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"), 2200); }
+
+/* ---------- snow ---------- */
+(function(){
+  const c=$("snow"), x=c.getContext("2d"); let W,H,flakes=[];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){ W=c.width=innerWidth*devicePixelRatio; H=c.height=innerHeight*devicePixelRatio; c.style.width=innerWidth+"px"; c.style.height=innerHeight+"px"; }
+  size(); addEventListener("resize", size);
+  for(let i=0;i<70;i++) flakes.push({x:Math.random(),y:Math.random(),r:Math.random()*2.2+.8,s:Math.random()*.0012+.0006,w:Math.random()*Math.PI*2});
+  function tick(){
+    x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)";
+    for(const f of flakes){ f.y+=f.s; f.w+=.01; if(f.y>1.02){f.y=-.02;f.x=Math.random();}
+      x.beginPath(); x.arc((f.x+Math.sin(f.w)*.01)*W, f.y*H, f.r*devicePixelRatio, 0, Math.PI*2); x.fill(); }
+    if(!reduce) requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+/* ---------- confetti ---------- */
+function burst(){
+  const c=$("confetti"), x=c.getContext("2d"); const W=c.width=innerWidth, H=c.height=innerHeight;
+  const cols=["#e9b949","#c8323c","#ffffff","#2f7a4b","#f6d98a","#24397a"];
+  const ps=Array.from({length:140},()=>({x:W/2,y:H*.35,vx:(Math.random()-.5)*12,vy:Math.random()*-12-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let t=0; (function f(){ x.clearRect(0,0,W,H); t++;
+    for(const p of ps){ p.vy+=.35; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); x.restore(); }
+    if(t<150) requestAnimationFrame(f); else x.clearRect(0,0,W,H); })();
+}
+
+renderGrid();
+</script>
+</body>
+</html>

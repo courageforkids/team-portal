@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   experimental: { serverActions: { bodySizeLimit: "60mb" } },
+  // Public "12 Days of Courage" calendar for the community (static page in public/12days)
+  async rewrites() {
+    return [{ source: "/12days", destination: "/12days/index.html" }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

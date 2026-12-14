@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Matches SESSION_DAYS in src/server/auth.ts (middleware can't import server-only code). */
 const KEEP_SIGNED_IN_DAYS = 365;
 
-const PUBLIC = ["/api/v1", "/login", "/forgot-password", "/reset-password", "/invite", "/api/cron", "/api/calendar", "/api/health", "/launch"];
+const PUBLIC = ["/api/v1", "/login", "/forgot-password", "/reset-password", "/invite", "/api/cron", "/api/calendar", "/api/health", "/launch", "/12days"];
 
 /** Fast redirect for signed-out visitors. Real authorization happens on the server for every request. */
 export function middleware(req: NextRequest) {
