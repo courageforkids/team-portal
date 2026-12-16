@@ -66,7 +66,7 @@ export const PRIORITY_RANK: Record<Priority, number> = { urgent: 0, high: 1, med
 
 export const SUBMISSION_TYPE_LABEL = { file: "File upload", text: "Written response", link: "Link", checklist: "Checklist" } as const;
 
-export const ROLE_LABEL = { admin: "Executive Administrator", leader: "Leadership Member", volunteer: "Volunteer" } as const;
+export const ROLE_LABEL = { admin: "Executive Administrator", leader: "Leadership Member", volunteer: "Team Member" } as const;
 
 export const EVENT_TYPE_LABEL = {
   meeting: "Meeting", community: "Community event", fundraising: "Fundraising", volunteer: "Volunteer opportunity", milestone: "Milestone", other: "Other",
