@@ -2,7 +2,7 @@ import "server-only";
 import { ZodError } from "zod";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import type { ActionResult } from "@/lib/action";
-import { AuthError } from "./auth";
+import { AuthError, getCurrentUser } from "./auth";
 import { UploadError } from "./storage";
 
 export class UserError extends Error {}
@@ -20,7 +20,10 @@ export async function safe<T>(fn: () => Promise<ActionResult<T>>): Promise<Actio
       return { ok: false, error: e.issues[0]?.message ?? "Please check the form.", fieldErrors };
     }
     console.error("[action error]", e);
-    return { ok: false, error: "Something went wrong on our side. Please try again." };
+    // Administrators see the underlying reason so they can report it; everyone else gets the friendly message.
+    const viewer = await getCurrentUser().catch(() => null);
+    const detail = viewer?.role === "admin" ? ` (Details for admins: ${String((e as Error)?.message ?? e).slice(0, 300)})` : "";
+    return { ok: false, error: `Something went wrong on our side. Please try again.${detail}` };
   }
 }
 

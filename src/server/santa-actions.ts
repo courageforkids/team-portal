@@ -26,14 +26,22 @@ export async function createSantaAction(_: unknown, fd: FormData): Promise<Actio
     if (exchangeOn && !/^\d{4}-\d{2}-\d{2}$/.test(exchangeOn)) throw new UserError("Pick the date of the gift swap.");
     const running = await db.select({ id: santaExchanges.id }).from(santaExchanges).where(ne(santaExchanges.status, "closed")).limit(1);
     if (running.length) throw new UserError("There's already a Secret Santa running. End it before starting a new one.");
-    const [ex] = await db.insert(santaExchanges).values({
-      title, budget: str(fd, "budget").slice(0, 60), exchangeOn: exchangeOn || null, notes: str(fd, "notes").slice(0, 1000), createdById: me.id,
-    }).returning({ id: santaExchanges.id });
-    await db.insert(santaParticipants).values({ exchangeId: ex.id, userId: me.id });
+    const ex = await db.transaction(async (tx) => {
+      const [row] = await tx.insert(santaExchanges).values({
+        title, budget: str(fd, "budget").slice(0, 60), exchangeOn: exchangeOn || null, notes: str(fd, "notes").slice(0, 1000), createdById: me.id,
+      }).returning({ id: santaExchanges.id });
+      await tx.insert(santaParticipants).values({ exchangeId: row.id, userId: me.id });
+      return row;
+    });
     await audit(me.id, "santa.create", "santa", ex.id, { title });
     if (bool(fd, "tellTeam")) {
       const everyone = await db.select({ id: users.id }).from(users).where(eq(users.status, "active"));
-      await notify(everyone.map((u) => u.id), { type: "santa", title: `🎁 ${title} is open`, body: "Join in and add your wishlist.", href: "/santa", dedupeKey: `santa-open-${ex.id}`, excludeUserId: me.id });
+      try {
+        await notify(everyone.map((u) => u.id), { type: "santa", title: `🎁 ${title} is open`, body: "Join in and add your wishlist.", href: "/santa", dedupeKey: `santa-open-${ex.id}`, excludeUserId: me.id });
+      } catch (e) {
+        console.error("[santa] couldn't notify the team", e);
+        return { ok: true, message: "Secret Santa is open, but the team notification didn't go out. Post an announcement to let everyone know." };
+      }
     }
     return { ok: true, message: "Secret Santa is open. You're already in." };
   });
