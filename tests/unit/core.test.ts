@@ -42,3 +42,21 @@ test("recurrence rules", () => {
   assert.equal(nextOccurrence(d, "custom", 10).toISOString(), "2026-02-10T17:00:00.000Z");
   assert.equal(nextOccurrence(d, "custom", 0).toISOString(), "2026-02-01T17:00:00.000Z");
 });
+
+import { drawSanta } from "../../src/lib/santa";
+
+test("secret santa: everyone gives once, gets once, never themselves, and pre-set matches stick", () => {
+  const people = ["a", "b", "c", "d", "e", "f"];
+  for (let run = 0; run < 200; run++) {
+    const m = drawSanta(people, { d: "a" })!;
+    assert.ok(m);
+    assert.deepEqual(Object.keys(m).sort(), people);
+    assert.deepEqual(Object.values(m).sort(), people);
+    for (const g of people) assert.notEqual(m[g], g);
+    assert.equal(m.d, "a");
+  }
+  assert.equal(drawSanta(["a"]), null);
+  assert.equal(drawSanta(["a", "b"], { a: "a" }), null);
+  assert.equal(drawSanta(["a", "b", "c"], { a: "c", b: "c" }), null);
+  assert.deepEqual(drawSanta(["a", "b"]), { a: "b", b: "a" });
+});

@@ -381,6 +381,33 @@ export const albums = pgTable("albums", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("albums_created_idx").on(t.createdAt)]);
 
+/* ───────────── Secret Santa ───────────── */
+
+/** A team gift exchange. status: open (sign-ups) → drawn (everyone has a match) → closed (over, hidden from members). */
+export const santaExchanges = pgTable("santa_exchanges", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  budget: text("budget").notNull().default(""),
+  /** "YYYY-MM-DD" of the gift swap, optional. */
+  exchangeOn: date("exchange_on"),
+  notes: text("notes").notNull().default(""),
+  status: text("status").$type<"open" | "drawn" | "closed">().notNull().default("open"),
+  createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  drawnAt: timestamp("drawn_at", { withTimezone: true }),
+});
+
+/** One person in an exchange. recipientId is who they give to (set by the draw); lockedRecipientId is an admin's pre-set match. */
+export const santaParticipants = pgTable("santa_participants", {
+  exchangeId: uuid("exchange_id").notNull().references(() => santaExchanges.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  wishlist: text("wishlist").notNull().default(""),
+  recipientId: uuid("recipient_id").references(() => users.id, { onDelete: "set null" }),
+  lockedRecipientId: uuid("locked_recipient_id").references(() => users.id, { onDelete: "set null" }),
+  joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.exchangeId, t.userId] })]);
+
 /* ───────────── Notifications ───────────── */
 
 export const notifications = pgTable("notifications", {

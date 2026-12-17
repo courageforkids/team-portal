@@ -197,6 +197,13 @@
       "when": 1796874624919,
       "tag": "0027_photo_albums",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797471458833,
+      "tag": "0028_secret_santa",
+      "breakpoints": true
     }
   ]
 }

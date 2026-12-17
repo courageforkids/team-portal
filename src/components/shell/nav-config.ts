@@ -1,6 +1,6 @@
 import {
   Home, CheckSquare, CalendarDays, Megaphone, FolderKanban, Users, BookOpen, LayoutDashboard, ListChecks, Inbox,
-  BarChart3, ShieldCheck, Settings, Building2, MessagesSquare, HeartHandshake, NotebookPen, Vote, PartyPopper, FileBarChart, HandCoins, FileClock, Sparkles, HandHeart, LayoutGrid, Images, Trophy, type LucideIcon,
+  BarChart3, ShieldCheck, Settings, Building2, MessagesSquare, HeartHandshake, NotebookPen, Vote, PartyPopper, FileBarChart, HandCoins, FileClock, Sparkles, HandHeart, LayoutGrid, Images, Trophy, Gift, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; badgeKey?: "reviews" | "notifications" | "messages" | "hours" | "drafts" | "tasks" };
@@ -17,6 +17,7 @@ export function navFor(role: "admin" | "leader" | "volunteer", canReview: boolea
     { href: "/meetings", label: "Meetings", icon: NotebookPen },
     { href: "/polls", label: "Polls", icon: Vote },
     { href: "/shoutouts", label: "Shout-outs", icon: PartyPopper },
+    { href: "/santa", label: "Secret Santa", icon: Gift },
     { href: "/photos", label: "Photos", icon: Images },
     { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
   ];
