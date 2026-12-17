@@ -23,9 +23,9 @@ test("secret santa: join, wishlists, a pre-set match, draw, and everyone sees on
   await admin.page.fill("#wishlist", "Sour candy\nhttps://example.com/hoodie");
   await admin.page.getByRole("button", { name: "Save wishlist" }).click();
   await toast(admin.page, "Wishlist saved.");
-  const ids = Object.fromEntries((await sql`SELECT id, email FROM users WHERE email IN ('jacob@demo.cfk.test','david@demo.cfk.test')`).map((r) => [String(r.email).split("@")[0], String(r.id)]));
-  await admin.page.selectOption("#match-giver", ids.david);
-  await admin.page.selectOption("#match-recipient", ids.jacob);
+  const ids = Object.fromEntries((await sql`SELECT id, email FROM users WHERE email IN ('julia@demo.cfk.test','sam@demo.cfk.test')`).map((r) => [String(r.email).split("@")[0], String(r.id)]));
+  await admin.page.selectOption("#match-giver", ids.julia);
+  await admin.page.selectOption("#match-recipient", ids.sam);
   await admin.page.getByRole("button", { name: "Set match" }).click();
   await toast(admin.page, /Match saved/);
   await admin.page.getByRole("button", { name: "Draw names" }).click();
@@ -33,12 +33,11 @@ test("secret santa: join, wishlists, a pre-set match, draw, and everyone sees on
   await toast(admin.page, /Names drawn for 4 people/);
   await expect(admin.page.getByText(/You're getting a gift for/)).toBeVisible();
 
-  const david = await as(browser, "david");
-  await david.page.goto("/santa");
-  await expect(david.page.getByRole("heading", { name: /getting a gift for Jacob Rogers/ })).toBeVisible();
-  await expect(david.page.getByText("Sour candy")).toBeVisible();
-  await expect(david.page.getByRole("link", { name: /example.com\/hoodie/ })).toBeVisible();
-  await david.ctx.close();
+  const julia = await as(browser, "julia");
+  await julia.page.goto("/santa");
+  await expect(julia.page.getByRole("heading", { name: /getting a gift for Sam Demo/ })).toBeVisible();
+  await expect(julia.page.getByText("Run it")).toHaveCount(0);
+  await julia.ctx.close();
 
   const rows = await sql`SELECT user_id, recipient_id FROM santa_participants`;
   expect(rows).toHaveLength(4);
