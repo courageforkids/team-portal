@@ -7,8 +7,7 @@ import {
   LayoutDashboard, AlertTriangle, Inbox, Pin, Flame,
 } from "lucide-react";
 import { db } from "@/db";
-import { announcementReads, announcements, events, notifications, pollVotes, polls, shoutoutRecipients, shoutouts, tasks, users } from "@/db/schema";
-import { badgeOf } from "@/lib/community";
+import { announcementReads, announcements, events, notifications, pollVotes, polls, tasks } from "@/db/schema";
 import { requireUser } from "@/server/auth";
 import { daysToChristmas, holidayOn } from "@/server/holiday";
 import { HolidayFxToggle } from "@/components/shell/holiday";
@@ -70,18 +69,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       .where(lte(announcements.publishAt, now)).orderBy(desc(announcements.pinned), desc(announcements.publishAt)).limit(20),
   ]);
   const visibleAnns = anns.filter((r) => audienceMatches(r.a.audience, me));
-  const [openPolls, myVotes, latestShout] = await Promise.all([
+  const [openPolls, myVotes] = await Promise.all([
     db.select({ id: polls.id, question: polls.question, audience: polls.audience, closesAt: polls.closesAt, closedAt: polls.closedAt }).from(polls).orderBy(desc(polls.createdAt)).limit(20),
     db.select({ pollId: pollVotes.pollId }).from(pollVotes).where(eq(pollVotes.userId, me.id)),
-    db.select({ s: shoutouts, from: users.name }).from(shoutouts).leftJoin(users, eq(users.id, shoutouts.fromId)).orderBy(desc(shoutouts.createdAt)).limit(1),
   ]);
   const [countdowns, bdays, toRsvp, board, streaks] = await Promise.all([upcomingCountdowns(2), birthdaysToday(), unansweredRsvps(me), leaderboard(), weekStreaks([me.id])]);
   const myStanding = board.find((r) => r.userId === me.id);
   const myStreak = streaks.get(me.id) ?? 0;
   const votedIds = new Set(myVotes.map((v) => v.pollId));
   const pollsToVote = openPolls.filter((p) => !p.closedAt && !(p.closesAt && p.closesAt <= now) && !votedIds.has(p.id) && audienceMatches(p.audience, me));
-  const shout = latestShout[0];
-  const shoutTo = shout ? await db.select({ name: users.name }).from(shoutoutRecipients).innerJoin(users, eq(users.id, shoutoutRecipients.userId)).where(eq(shoutoutRecipients.shoutoutId, shout.s.id)) : [];
   const needsAck = visibleAnns.filter((r) => r.a.requireAck && !r.ack);
   const pinned = visibleAnns.find((r) => r.a.pinned);
 
@@ -171,7 +167,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/60 bg-accent-soft px-4 py-3 text-sm">
           <span className="text-2xl" aria-hidden>🎂</span>
           <span className="min-w-0 flex-1">{bdays.some((b) => b.id === me.id) ? <b className="text-fg">Happy birthday, {firstName}! The whole team is cheering for you today.</b>
-            : <><b className="text-fg">It&apos;s {bdays.map((b) => b.name.split(" ")[0]).join(" & ")}&apos;s birthday!</b> <Link href="/shoutouts" className="font-semibold text-accent-ink hover:underline">Give them a shout-out</Link></>}</span>
+            : <><b className="text-fg">It&apos;s {bdays.map((b) => b.name.split(" ")[0]).join(" & ")}&apos;s birthday!</b></>}</span>
         </div>
       )}
       {countdowns.length > 0 && (
@@ -272,15 +268,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
           </Link>
 
-          {shout && (
-            <Link href={`/shoutouts#s-${shout.s.id}`} className="focus-ring card block p-5 transition hover:border-line-strong">
-              <div className="eyebrow mb-1.5">Latest shout-out</div>
-              <div className="flex items-start gap-3">
-                <span className="text-2xl" aria-hidden>{badgeOf(shout.s.badge).emoji}</span>
-                <div className="min-w-0"><div className="text-sm"><b>{shout.from?.split(" ")[0] ?? "Someone"}</b> → <b>{shoutTo.map((t) => t.name.split(" ")[0]).join(", ")}</b></div><p className="mt-0.5 line-clamp-3 text-sm text-muted">{shout.s.message}</p></div>
-              </div>
-            </Link>
-          )}
 
           {pinned && (
             <Link href={`/announcements/${pinned.a.id}`} className="focus-ring card block p-5 transition hover:border-line-strong">

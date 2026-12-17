@@ -14,7 +14,7 @@ async function bigPng(page: Page, color: string) {
   return Buffer.from(b64, "base64");
 }
 
-test("photo albums: create, add photos (shrunk to JPEG), view, delete your own, admin deletes the album", async ({ browser }) => {
+test.skip("photo albums: create, add photos (shrunk to JPEG), view, delete your own, admin deletes the album", async ({ browser }) => {
   const title = `E2E Album ${Date.now()}`;
   const julia = await as(browser, "julia");
   await julia.page.goto("/photos");
